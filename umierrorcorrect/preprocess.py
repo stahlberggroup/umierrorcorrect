@@ -1,4 +1,5 @@
-#!/usr/bin/env python3
+parser.add_argument('-trim','--adapter_trimming', dest='adapter_trimming', action='store_true',
+                        help="Include this flag to perform automatic 3' adapter trimming (readthrough adapters).")#!/usr/bin/env python3
 '''
 UMI error correct, preprocess.py - remove UMI and append to the header of Fastq sequences.
 ================================

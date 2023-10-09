@@ -580,6 +580,7 @@ def run_umi_errorcorrect(args):
                                            args.consensus_frequency_threshold,args.output_json,
                                            args.regions_from_tag, starts)
     else:
+        print(consensus_method)
         bamfilelist = cluster_umis_all_regions(regions, ends, edit_distance_threshold, 
                                            args.sample_name, args.bam_file, args.output_path, 
                                            args.include_singletons, fasta, bedregions, 
