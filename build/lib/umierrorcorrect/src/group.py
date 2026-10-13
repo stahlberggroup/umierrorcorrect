@@ -112,7 +112,8 @@ def readBam(infile, position_threshold):
             chrends[chrx] = ends
             # chrregions[chrx]=group_by_position(f,chrx,position_threshold)
 
-        regions = remove_singleton_regions(chrregions, 2)
+        regions = remove_singleton_regions(chrregions, 1)
+        #regions = chrregions
         # for chrx in chrs:
         #     print(chrx,regions[chrx])
 

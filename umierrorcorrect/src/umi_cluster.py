@@ -29,7 +29,7 @@ def hamming_distance(a, b):
         raise(error)
 
 
-def create_substring_matrix(barcodedict, edit_distance_threshold):
+def create_substring_matrix(barcodedict, edit_distance_threshold, umi_length):
     """Divide each barcode in two or three substrings of (approximately) equal length"""
     edit_distance_threshold = int(edit_distance_threshold)
     umi_length = len(list(barcodedict.keys())[0])
@@ -68,9 +68,8 @@ def create_substring_matrix(barcodedict, edit_distance_threshold):
         return([substr_dict1, substr_dict2, substr_dict3])
 
 
-def get_adj_matrix_from_substring(barcodedict, substrdictlist):
+def get_adj_matrix_from_substring(barcodedict, substrdictlist, umi_length):
     '''A generator that generates combinations to test for edit distance'''
-    umi_length = len(list(barcodedict.keys())[0])
     if len(substrdictlist) == 2:
         substr_dict1, substr_dict2 = substrdictlist
         s = round(umi_length//2)
@@ -101,25 +100,25 @@ def get_adj_matrix_from_substring(barcodedict, substrdictlist):
     # return(comb)
 
 
-def cluster_barcodes(barcodedict, edit_distance_threshold):
+def cluster_barcodes(barcodedict, edit_distance_threshold, umi_length):
     edit_distance_threshold = int(edit_distance_threshold)
     adj_matrix = {}
     if len(barcodedict) > 30:
         # compare substrings for speedup
-        substring_matrix = create_substring_matrix(barcodedict, edit_distance_threshold)
-        comb = get_adj_matrix_from_substring(barcodedict, substring_matrix)
+        substring_matrix = create_substring_matrix(barcodedict, edit_distance_threshold, umi_length)
+        comb = get_adj_matrix_from_substring(barcodedict, substring_matrix, umi_length)
     else:
         comb = itertools.combinations(barcodedict.keys(), 2)
     # print(comb)
     # comb=itertools.combinations(barcodedict.keys(),2)
     for a, b in comb:
         if hamming_distance(a, b) <= edit_distance_threshold:
-            if barcodedict[a] >= barcodedict[b]:
+            if barcodedict[a] >= 2*barcodedict[b] - 1:
                 if a not in adj_matrix:
                     adj_matrix[a] = []
                 if b not in adj_matrix[a]:
                     adj_matrix[a].append(b)
-            else:
+            elif barcodedict[b] >= 2*barcodedict[a] - 1:
                 if b not in adj_matrix:
                     adj_matrix[b] = []
                 if a not in adj_matrix[b]:
@@ -178,7 +177,8 @@ def main():
         regions = pickle.load(f)
         # adj_matrix=cluster_barcodes(regions['2'][33141588])
         umis = regions['17'][7577495]
-        adj_matrix = cluster_barcodes(regions['17'][7577495], edit_distance_threshold)
+        umi_length=12
+        adj_matrix = cluster_barcodes(regions['17'][7577495], edit_distance_threshold, umi_length)
         clusters = get_connected_components(regions['17'][7577495], adj_matrix)
         # print(clusters)
         print(len(clusters))

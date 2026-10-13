@@ -47,7 +47,8 @@ def parse_cons_file(filename,fsize=3):
     data=[]
     encoding="iso-8859-1"
     with open(filename,encoding=encoding) as f:
-        f.readline()
+        header=f.readline()
+        header=header.rstrip()
         for line in f:
             line=line.rstrip('\n')
             parts=line.split('\t')
@@ -66,9 +67,14 @@ def parse_cons_file(filename,fsize=3):
                         n1.append(int(cov))
                         c1.append(int(count))
                         data.append(line)
+                    else:
+                        f1.append(0)
+                        n1.append(0)
+                        c1.append(0)
+                        data.append(line)
                 #print(name)
                 #print(famsize)
-    return(f1,n1,c1,data)
+    return(f1,n1,c1,header,data)
 
 def write_vcf(vcffile,rout,Qsig,reference):
     with open(vcffile,'w') as g:
@@ -97,6 +103,15 @@ def write_vcf(vcffile,rout,Qsig,reference):
             newline='\t'.join([parts[1], parts[2], '.', parts[4], parts[-1], str(q), vcffilter, 'DP={};AD={};AF={}'.format(parts[-5],parts[-3],parts[-2]),'DP',parts[-3]])
             g.write(newline+'\n')
 
+def write_filtered_cons(data,qall,qsig,header,output_path):
+    with open(output_path,'w') as f:
+        f.write(header+'\t'+'Q-value\tSignificant variant\n')
+        for a,b,c in zip(data,qall,qsig):
+            a=a.rstrip('\n')
+            f.write(a+'\t'+b+'\t'+c+'\n')
+    
+   
+
 def plot_histogram(hist,plot_filename):
     
     num_bins=100
@@ -121,11 +136,15 @@ def run_call_variants(args):
     if not args.sample_name:
         args.sample_name=get_sample_name(args.cons_file)
     args.fsize = int(args.fsize)
-    f1,n1,a1,data=parse_cons_file(args.cons_file,args.fsize)
+    f1,n1,a1,header,data=parse_cons_file(args.cons_file,args.fsize)
     f1 = np.array(f1)
+    f2 = f1[f1>0]
     n1 = np.array(n1)
+    n1 = n1[n1>0]
     a1 = np.array(a1)
+    a1 = a1[a1>0]
     data = np.array(data)
+    data1 = data[f1>0]
     if args.vc_method.lower()=='count':
         rout=data[a1 >= float(args.count_cutoff)]
         Qsig=['NA']*len(rout)
@@ -147,15 +166,26 @@ def run_call_variants(args):
     Q = -10*np.log10(a)
     data=np.array(data)
     #plot_histogram(Q,args.output_path+'/'+args.sample_name+'.histogram.png')
+    qall=np.empty_like(data)
+    qsig=np.empty_like(data1)
+    qall[f1>0]=Q
     if args.vc_method.lower()=='bbmodel':
-        rout=data[Q >= float(args.qvalue_threshold)]
+        rout=data1[Q >= float(args.qvalue_threshold)]
         Qsig=Q[Q >= float(args.qvalue_threshold)]
+        qsig[Q >= float(args.qvalue_threshold)]=Qsig
     else:
-        rout=data[a1 >= float(args.count_cutoff)]
+        rout=data1[a1 >= float(args.count_cutoff)]
         Qsig=Q[a1 >= float(args.count_cutoff)]
+        qsig[a1 >= float(args.count_cutoff)]=Qsig
     outfilename=args.output_path+'/'+args.sample_name+'.vcf'
     write_vcf(outfilename,rout,Qsig,args.reference_file)
-
+    qsig2=np.empty_like(data)
+    qsig2[f1>0]=qsig
+    qsig3=['True' if x not in '' else '' for x in qsig2]
+    outfilename=args.output_path+'/'+args.sample_name+'_filtered_cons.tsv'
+    write_filtered_cons(data,qall,qsig3,header,outfilename)
+    print(qall)
+    print(qsig3)
 def main(filename,fsize,cutoff):
     spikepositions=[178952085,55599321,7577558,7577547,7577538,7577120]
     f1,n1,data=parse_cons_file(filename,fsize)
