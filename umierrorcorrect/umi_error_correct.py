@@ -4,6 +4,7 @@ from umierrorcorrect.src.umi_cluster import cluster_barcodes, get_connected_comp
 from umierrorcorrect.src.get_consensus3 import get_cons_dict, get_all_consensus, write_singleton_reads, get_reference_sequence, get_all_consensus_most_common, get_all_consensus_msa
 from umierrorcorrect.src.get_cons_info import get_cons_info, write_consensus, calc_major_nonref_allele_frequency
 from umierrorcorrect.src.get_regions_from_bed import read_bed, sort_regions, merge_regions, get_overlap
+from umierrorcorrect.get_summary_per_target import get_summary_per_target
 from umierrorcorrect.version import __version__
 import sys
 import os
@@ -47,6 +48,10 @@ def parseArgs():
                         help='Path to the reference sequence in Fasta format, Used for annotation, required')
     parser.add_argument('-c', '--consensus_method', dest='consensus_method',
                         help="Method for consensus generation. One of 'position', 'most_common' or 'MSA'. [default = %(default)s]", default="position")
+    
+    parser.add_argument('-pos' ,'--position-file', dest='position_file',
+                        help='Path to a tab-delimited position file defining the \
+                              targeted positions. The position file is used to extract information for hot-spot positions.')
     parser.add_argument('-s', '--sample_name', dest='sample_name', 
                         help='Sample name that will be used as base name for the output files. \
                         If excluded the sample name will be extracted from the BAM file.')
@@ -606,6 +611,8 @@ def run_umi_errorcorrect(args):
     if any(duppos):
         merge_duplicate_positions_all_chromosomes(duppos,cons_file,num_cpus)
     merge_duplicate_stat(args.output_path,args.sample_name)
+    args.cons_file=cons_file
+    get_summary_per_target(args)
     logging.info("Consensus generation complete, output written to {}, {}".format(args.output_path + 
                  '/' + args.sample_name + '_consensus_reads.bam',
                  args.output_path + '/' + args.sample_name + '_cons.tsv'))

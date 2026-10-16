@@ -48,6 +48,9 @@ def parseArgs():
                         help="Adapter to trim off 3' end. Select one of 'illumina','nextera' or 'small-rna' or enter a custom sequence (see documentation). Default=%(default)s (AGATCGGAAGAGC)", default='illumina')
     group1.add_argument('--output-json',dest='output_json',action='store_true',
                         help='Output a JSON format file with UMI family members')
+    group1.add_argument('-pos' ,'--position-file', dest='position_file',
+                        help='Path to a tab-delimited position file defining the \
+                              targeted positions. The position file is used to create a summary of hotspot positions.')
     group2 = parser.add_argument_group('UMI definition options')
     group2.add_argument('-ul', '--umi_length', dest='umi_length', 
                         help='Length of UMI sequence (number of nucleotides). The UMI is assumed to \
