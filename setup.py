@@ -4,7 +4,7 @@ from setuptools import find_packages
 
 pack = find_packages() 
 
-install_requires = ["pysam>=0.8.4","scipy","matplotlib"]
+install_requires = ["pysam>=0.8.4","scipy","matplotlib", "pandas"]
 
 exec(open('umierrorcorrect/version.py').read())
 
@@ -28,6 +28,7 @@ setup(name='umierrorcorrect',
                 'umierrorcorrect/run_mapping.py',
                 'umierrorcorrect/umi_error_correct.py',
                 'umierrorcorrect/get_consensus_statistics.py',
+                'umierrorcorrect/get_summary_per_target.py',
                 'umierrorcorrect/call_variants.py',
                 'umierrorcorrect/filter_bam.py',
                 'umierrorcorrect/filter_cons.py',
