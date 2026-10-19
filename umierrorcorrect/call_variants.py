@@ -18,6 +18,10 @@ def parseArgs():
     parser.add_argument('-o',  '--output_path', dest='output_path',
                         help='Path to the output directory, required', required=True)
     parser.add_argument('-cons', '--cons_file', dest='cons_file', help='Path to cons file')
+    parser.add_argument('-bed', '--bed-file', dest='bed_file',
+                        help='Path to a BED file defining the targeted regions, \
+                          i.e. chromosomal positions. Restrict variant calling to those regions. \
+                          If a bedfile is excluded, variant calling is performed at all positions.')
     parser.add_argument('-r', '--reference', dest='reference_file',
                         help='Path to the reference sequence in Fasta format, Used for annotation, required', default='reference')
     parser.add_argument('-s', '--sample_name', dest='sample_name',
@@ -40,7 +44,7 @@ def parseArgs():
 
 
 
-def parse_cons_file(filename,fsize=3):
+def parse_cons_file(filename,fsize=3, bed_file=None):
     n1=[]
     f1=[]
     c1=[]
@@ -49,13 +53,22 @@ def parse_cons_file(filename,fsize=3):
     with open(filename,encoding=encoding) as f:
         header=f.readline()
         header=header.rstrip()
+        if bed_file:
+            readposition=False
+        else:
+            readposition=True
         for line in f:
             line=line.rstrip('\n')
             parts=line.split('\t')
             pos=parts[2]
             name=parts[3]
             #print(name)
-            if name not in "":
+            if bed_file:
+                if name not in "":
+                    readposition=True
+                else:
+                    readposition=False
+            if readposition==True:
                 famsize=parts[-4]
                 if int(famsize)==fsize:
                     frac=float(parts[-2])
@@ -136,7 +149,7 @@ def run_call_variants(args):
     if not args.sample_name:
         args.sample_name=get_sample_name(args.cons_file)
     args.fsize = int(args.fsize)
-    f1,n1,a1,header,data=parse_cons_file(args.cons_file,args.fsize)
+    f1,n1,a1,header,data=parse_cons_file(args.cons_file,args.fsize, args.bed_file)
     f1 = np.array(f1)
     f2 = f1[f1>0]
     n1 = np.array(n1)

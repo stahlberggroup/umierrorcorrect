@@ -96,20 +96,22 @@ def write_positions_output(df_positions, output_path, sample_name):
     df_positions.to_csv(positions_file, sep='\t', index=False)
 
 def get_summary_per_target(args):
-    if not args.bed_file and not args.position_file:
-        raise ValueError("Either a BED file or a position file must be provided for annotation.")  
+    #if not args.bed_file and not args.position_file:
+    #    raise ValueError("Either a BED file or a position file must be provided for annotation.")  
     if not args.cons_file:
         args.cons_file=glob.glob(args.output_path+'/*cons.tsv')[0]
     if not args.sample_name:
         args.sample_name=get_sample_name(args.cons_file)
-    df_filtered=parse_cons_file(args.cons_file,fsize=int(args.fsize))
+    if args.bed_file:
+        df_filtered=parse_cons_file(args.cons_file,fsize=int(args.fsize))
     #print(df_filtered.head())
-    coverage=get_coverage(df_filtered)
-    print(coverage)
+        coverage=get_coverage(df_filtered)
+        print(coverage)
     if args.position_file:
         positions=parse_position_file(args.position_file)
         df_positions=get_positions(df_filtered, positions)
-    write_coverage_file(coverage, args.output_path, args.sample_name)
+    if args.bed_file:
+        write_coverage_file(coverage, args.output_path, args.sample_name)
     if args.position_file:
         write_positions_output(df_positions, args.output_path, args.sample_name)
     #print(df_positions)
