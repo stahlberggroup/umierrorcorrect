@@ -118,6 +118,7 @@ def parseArgs():
                         help='Include this flag to force output files to be overwritten')
     group6.add_argument('-t', '--num_threads', dest='num_threads', 
                         help='Number of threads to run the program on. Default=%(default)s', default='1')
+    group6.add_argument('-v', '--version',action='version', version='%(prog)s {version}'.format(version=__version__))
     args = parser.parse_args(sys.argv[1:])
     logging.basicConfig(format='%(asctime)s %(message)s', datefmt='%Y-%m-%d %H:%M:%S', level=logging.DEBUG)
     logging.info('Starting UMI Error Correct')

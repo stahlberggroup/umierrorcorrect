@@ -5,7 +5,7 @@ FROM ubuntu:18.04
 LABEL base.image="ubuntu:18.04"
 LABEL version="1"
 LABEL software="umierrorcorrect"
-LABEL software.version="0.29"
+LABEL software.version="0.30"
 LABEL about.summary="Umi error correct pipeline"
 LABEL about.home="https://github.com/stahlberggroup/umierrorcorrect"
 LABEL about.tags="Genomics"
@@ -36,6 +36,8 @@ RUN apt-get update \
     pip3 install scipy && \
     pip3 install matplotlib && \
     pip3 install cutadapt && \
+    pip3 install snakemake && \
+    pip3 install pandas && \
     pip3 install umierrorcorrect
 
 ################## create folders ##################
