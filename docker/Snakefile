@@ -1,0 +1,173 @@
+import re, glob
+from snakemake.io import expand, directory
+
+singularity: "umierrorcorrect.simg"
+
+configfile: "config.yaml"
+
+# config.get(parameter, [default])
+
+samples_tsv = config.get("samples_tsv", None)
+input_dir = config.get("input_dir", "fastq")
+output_dir = config.get("output_prefix", "umierrorcorrect_output")
+paired_end = config.get("paired_end", False)
+reference = config.get("reference_fasta", "/Users/xsteto/Data/hg38/hg38.fa")
+bed_file = config.get("bed_file", None)
+umi_length = config.get("umi_length", 12)
+spacer_length = config.get("spacer_length", 0)
+threads = config.get("threads", 8)
+dual = config.get("dual", False)
+reverse = config.get("reverse", False)     
+family_size = config.get("family_size", 3)
+variant_calling_method = config.get("variant_calling_method", "bbmodel")
+edit_distance_threshold = config.get("edit_distance_threshold", 1)
+position_threshold = config.get("position_threshold", 10)
+consensus_method = config.get("consensus_method", "position")
+consensus_frequency_threshold = config.get("consensus_frequency_threshold", 60.0)
+singletons = config.get("singletons", False)
+q_value_threshold = config.get("q_value_threshold", 10)
+trim_fastq = config.get("trim_fastq", False)
+adapter_sequence = config.get("adapter_sequence", "AGATCGGAAGAGC")
+remove_large_files = config.get("remove_large_files", False)
+output_json = config.get("output_json", False)
+count_cutoff = config.get("count_cutoff", 5)
+params_file = config.get("params_file", None)
+
+def get_sample_name(filename):
+    """Get the sample name as the basename of the input files."""
+    sample_name = filename.split('/')[-1].rstrip('fastq').rstrip('fastq.gz')
+    if sample_name.endswith('_001'):
+        sample_name = sample_name[:-4]
+    if re.match('.*R[1-2]$', sample_name):
+        sample_name = sample_name[:-2]
+    sample_name = sample_name.rstrip('_')
+    if re.search('.*_L00[0-9]$',sample_name):
+        sample_name=sample_name[:-5]
+    return(sample_name)
+
+def get_paired_samples(filelist):
+    samples={}
+    for filename in filelist:
+        samplename=get_sample_name(filename)
+        if samplename not in samples:
+            samples[samplename]= {}
+        if '_R1_' in filename:
+            samples[samplename]['R1']=filename
+        if '_R2_' in filename:
+            samples[samplename]['R2']=filename
+    return(samples)
+
+def get_single_samples(filelist):
+    samples={}
+    for filename in filelist:
+        samplename = get_sample_name(filename)
+        samples[samplename] = {}
+        samples[samplename]['R1'] = filename
+    return(samples)
+
+def make_samples_tsv(samples, output_file):
+    with open(output_file, 'w') as f:
+        f.write("sample\tR1\tR2\n")
+        for sample in samples:
+            R1 = samples[sample].get('R1', '')
+            R2 = samples[sample].get('R2', '')
+            f.write(f"{sample}\t{R1}\t{R2}\n")
+    print(samples_tsv)
+
+if not samples_tsv:
+    filelist=glob.glob(input_dir + '/*.fastq.gz')
+    if paired_end:
+        samples=get_paired_samples(filelist)
+        for s in samples:
+            print(s,samples[s]['R1'],samples[s]['R2'])
+    else:
+        samples=get_single_samples(filelist)
+        for s in samples:
+            print(s,samples[s])
+    outfilename=f"{output_dir}/samples.tsv"
+    print(f"Writing samples.tsv to {outfilename}")
+    make_samples_tsv(samples, outfilename)
+    print(samples)
+else:
+    # Read samples from the provided samples.tsv file
+    samples = {}
+    with open(f"{input_dir}/{samples_tsv}", 'r') as f:
+        next(f)  # Skip header
+        for line in f:
+            sample, r1, r2 = line.strip().split('\t')
+            r1 = input_dir + '/' + r1
+            r2 = input_dir + '/' + r2 if r2 else None
+            samples[sample] = {'R1': r1, 'R2': r2 }
+    outfilename=f"{output_dir}/samples.tsv"
+    make_samples_tsv(samples, outfilename)
+    print(samples)
+
+#SAMPLES, = glob_wildcards("{sample}.fastq.gz")
+
+
+
+output_list=directory(expand("{output_dir}/{sample}/",output_dir=output_dir,sample=samples.keys()))
+
+
+def get_all_outputs(self): #Input function to get all output files
+    targets=output_list
+    return(targets)
+
+def get_fastq(wildcards):
+    print(wildcards)
+    sample = wildcards.sample
+    sample_name=sample
+    r1 = samples[sample_name]['R1']
+    if paired_end:
+        r2 = samples[sample_name]['R2']
+        return([r1, r2])
+    else:
+        return([r1])
+
+rule all:
+    input:
+        get_all_outputs,
+ #       "{output_dir}/cons".format(output_dir=output_dir)
+
+
+rule umi_error_correct:
+    input:
+        r1 = lambda wildcards: get_fastq(wildcards)[0],
+        r2 = lambda wildcards: get_fastq(wildcards)[1] if paired_end else [],
+        bed_file = bed_file
+    output:
+        outdir= directory("{output_dir}/{sample}/".format(output_dir=output_dir,sample="{sample}")) 
+    threads: 2
+    params:
+        reference = reference,
+        umi_length = umi_length,
+        spacer_length = spacer_length
+    shell:
+        """
+        if [ {paired_end} = "True" ]; then 
+            mkdir -p {output} && run_umierrorcorrect.py -r1 {input.r1} -r2 {input.r2} -ul {params.umi_length} -sl {params.spacer_length} -r {params.reference} -t 2 -o {output} -bed {input.bed_file}
+        else
+            #single-end
+            mkdir -p {output} && run_umierrorcorrect.py -r1 {input.r1} -ul {params.umi_length} -sl {params.spacer_length} -r {params.reference} -t 2 -o {output} -bed {input.bed_file}
+        fi
+        """
+   
+
+
+rule copy_files:
+    input:
+        cons = expand("{output_dir}/{sample}/{sample}_filtered.cons.tsv", output_dir=output_dir, sample=samples.keys()),
+        coverage = expand("{output_dir}/{sample}/{sample}_target_coverage.txt", output_dir=output_dir, sample=samples.keys()),
+    output:
+        output_dir = touch("{output_dir}/cons".format(output_dir=output_dir))
+        
+    shell:
+        """
+        cp {input.cons} {output.output_dir}/
+        cp {input.coverage} {output.output_dir}/
+        """
+
+
+#        umierrorcorrect --input {input.R1} {input.R2 if paired_end else ''} --output {params.outdir}/{wildcards.sample}_corrected.vcf
+#        mv {params.outdir}/{wildcards.sample}_corrected.vcf {  output.vcf}
+#        """
