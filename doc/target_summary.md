@@ -20,6 +20,7 @@ chr17      7577448 7577649 TP53_1
 ```
 
 - positions file (optional)
+
 The positions file is a list of hot spot positions. If included, the number of reads at each position,together with the total coverage at that position will be listed in the output files. The positions file should contain a header and six fields, chromosome, start, stop, name, reference variant and alternative variant.
 
 Example: 
@@ -40,7 +41,7 @@ Among the other files produced by UmiErrorCorrect these two files are created, d
 
 ```
 Sample_coverage_per_target.tsv
-Sample__variants_per_target.tsv
+Sample_variants_per_target.tsv
 ````
 
 If no positions file is provided only the first of these two files will be created.

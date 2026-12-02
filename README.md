@@ -82,6 +82,13 @@ Tutorial
 [Link to the Umierrorcorrect tutorial](https://github.com/stahlberggroup/umierrorcorrect/wiki/Tutorial)
 
 
+
+Example of bed-file and positons file
+--------------------------------------
+
+[Link to the bed-file documentation](doc/target_summary.md)
+
+
 Example of UMI definition options
 ----------------------------------
 
