@@ -1,0 +1,44 @@
+###############################################################################################
+# REQUIRED # Path to input and output directories, etc
+###############################################################################################
+
+# Directory containing input files. 
+input_dir: "/Users/xsteto/testsnakemake/testpe"
+#samples_tsv: "samples.tsv" # Path to samples.tsv file (relative to input_dir). Default is samples.tsv in the input_dir.
+output_prefix: "test2"      # Prefix for output files
+reference_fasta: "/Users/xsteto/Data/hg38/hg38.fa"
+umi_length: 19
+spacer_length: 16
+
+###############################################################################################
+## OPTIONAL PARAMETERS ##
+###############################################################################################
+trim_fastq: False # Whether or not to trim fastq files before mapping.
+adapter_sequence: "AGATCGGAAGAGC" # Adapter sequence to trim from reads if trim_fastq is True. Default is Illumina adapter sequence.
+remove_large_files: False # Whether or not to remove large intermediate files (e.g. fastq, bam, etc) after processing. Default is False.
+paired_end: True # Toggle to indicate paired-end reads
+bed_file: "assay_regions_hg38.bed" #bed file used for annotation and variant calling
+dual: False #True if dual indices are used (UMIs both on R1 and R2)
+reverse: False # True if a single index (UMI) is used, but the UMI is located on R2 (reverse read). Default is UMI on R1.
+output_json: False # Whether or not to output a JSON file with UMI family information. Default is False.
+
+
+###############################################################################################
+## OPTIONS ##
+###############################################################################################
+
+threads: 4                     # Number of processing threads
+family_size: 3 #UMI Family size cutoff (consensus cutoff) for variant calling. [default = 3]
+variant_calling_method: bbmodel #
+edit_distance_threshold: 1 #edit distance threshold for umi clustering
+position_threshold: 10 #Position threshold for grouping by position
+consensus_method: position 
+consensus_frequency_threshold: 60.0
+indel_frequency_threshold: 60.0
+singletons: False
+q_value_cutoff: 10
+regions_from_bed: False 
+count_cutoff: 5 # Used if variant calling method is set to "count". Minimum number of reads supporting a variant for it to be called. Default is 5.
+params_file: "params.yaml" # Path to custom params.yaml file (relative to input_dir). Default is params.yaml in the input_dir.
+
+
