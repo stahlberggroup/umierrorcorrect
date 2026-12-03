@@ -1,7 +1,7 @@
 ## Snakemake documentation
 
 The Snakemake implementation of UMIErrorCorrect requires `Snakemake >= 5.2.0`
-The snakefile can be found [here](../docker/Snakefile)
+The snakefile and config file can be found [here](../docker/)
 
 ### Minimal config file
 
