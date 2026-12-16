@@ -555,10 +555,13 @@ def run_umi_errorcorrect(args):
         regions, ends = cluster_umis_on_position(args.bam_file, args.position_threshold, 
                                              group_method, args.bed_file)
     
-    chrtest=list(regions.keys())[0]
-    regiontest=list(regions[chrtest].keys())[0]
-    barcodetest=list(regions[chrtest][regiontest].keys())[0]
-    umi_length=len(barcodetest)
+    if not args.umi_length:
+        chrtest=list(regions.keys())[0]
+        regiontest=list(regions[chrtest].keys())[0]
+        barcodetest=list(regions[chrtest][regiontest].keys())[0]
+        umi_length=len(barcodetest)
+    else:
+        umi_length=args.umi_length
     #print(regions[0][0][0])
     nregions = 0
     for chrx in regions:
